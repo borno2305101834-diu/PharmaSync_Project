@@ -1,0 +1,30 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: pharmasync-branch-pos
+  datasource:
+    url: jdbc:h2:file:./data/branch-${PHARMASYNC_BRANCH_ID:BR-DHK-01};AUTO_SERVER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+pharmasync:
+  branch:
+    branch-id: ${PHARMASYNC_BRANCH_ID:BR-DHK-01}
+    region: ${PHARMASYNC_BRANCH_REGION:Dhaka Metro}
+    head-office-url: ${PHARMASYNC_HEAD_OFFICE_URL:http://localhost:8080}
+    branch-api-key: ${PHARMASYNC_BRANCH_API_KEY:branch-secret-key}
+    sync-interval-ms: 15000
+    sync-batch-size: 100

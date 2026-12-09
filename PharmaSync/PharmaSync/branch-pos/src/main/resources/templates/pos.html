@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PharmaSync Branch POS</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 24px; background: #f8fafc; color: #0f172a; }
+        .bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+        .btn { padding: 8px 14px; background: #0f766e; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+        .msg { padding: 10px; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 6px; margin-bottom: 12px; }
+        .err { padding: 10px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+<div class="bar">
+    <div>
+        <strong>PharmaSync Branch POS</strong> ·
+        <span th:text="${branchId}">BR-DHK-01</span> (<span th:text="${region}">Dhaka Metro</span>) ·
+        Pending Outbox: <strong th:text="${pendingCount}">0</strong>
+    </div>
+    <form th:action="@{/pos/sync}" method="post">
+        <button class="btn" type="submit">Sync Now</button>
+    </form>
+</div>
+
+<div th:if="${message}" class="msg" th:text="${message}"></div>
+<div th:if="${error}" class="err" th:text="${error}"></div>
+
+<div class="card">
+    <h3>Counter Checkout (FEFO + Rx Gate)</h3>
+    <form th:action="@{/pos/sell}" method="post" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+        <select name="medicineId">
+            <option th:each="m : ${medicines}" th:value="${m.id}"
+                    th:text="${m.brandName + ' (' + m.strength + ')' + (m.prescriptionOnly ? ' [Rx]' : '')}"></option>
+        </select>
+        <select name="unit">
+            <option value="STRIP">Strip</option>
+            <option value="TABLET">Tablet</option>
+            <option value="BOX">Box</option>
+        </select>
+        <input type="number" name="quantity" value="1" min="1" placeholder="Quantity">
+        <input type="text" name="prescriberRegNo" placeholder="Prescriber Reg (if Rx)">
+        <input type="text" name="patientName" placeholder="Patient Name (if Rx)">
+        <input type="date" name="prescriptionDate">
+        <button class="btn" type="submit">Complete Sale</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Local Batch Stock</h3>
+    <table>
+        <thead><tr><th>Medicine</th><th>Batch</th><th>Expiry</th><th>Status</th><th>On Hand (tab)</th></tr></thead>
+        <tbody>
+        <tr th:each="b : ${batches}">
+            <td th:text="${b.medicineId}"></td>
+            <td th:text="${b.batchNumber}"></td>
+            <td th:text="${b.expiryDate}"></td>
+            <td th:text="${b.status}"></td>
+            <td th:text="${b.onHandTablets}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>Outbox Operation Log</h3>
+    <table>
+        <thead><tr><th>Clock</th><th>Op ID</th><th>Type</th><th>Batch</th><th>Qty</th><th>Synced</th></tr></thead>
+        <tbody>
+        <tr th:each="op : ${outbox}">
+            <td th:text="${op.logicalClock}"></td>
+            <td th:text="${op.opId}"></td>
+            <td th:text="${op.type}"></td>
+            <td th:text="${op.batchNumber}"></td>
+            <td th:text="${op.tabletsCount}"></td>
+            <td th:text="${op.synced}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

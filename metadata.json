@@ -1,0 +1,6 @@
+{
+  "name": "PharmaSync",
+  "description": "Offline-First Inventory and Point of Sale for Pharmacy Chains with FEFO batch control, deterministic sync, recalls, and head-office analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
